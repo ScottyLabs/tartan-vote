@@ -65,6 +65,9 @@ pub async fn setup(config: Config) {
                 ))
                 .routes(routes!(crate::domain::session::handlers::create_session))
                 .routes(routes!(crate::domain::session::handlers::join_session))
+                .routes(routes!(
+                    crate::domain::session::handlers::kick_session_participant
+                ))
                 .routes(routes!(crate::domain::session::handlers::set_session_proxy))
                 .routes(routes!(crate::domain::session::handlers::end_session))
                 .routes(routes!(crate::domain::session::handlers::lock_session))

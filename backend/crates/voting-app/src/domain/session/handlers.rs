@@ -215,7 +215,7 @@ pub async fn join_session(
     responses(
         (status = 204, description = "Participant kicked"),
         (status = 403, description = "Caller is not the session host"),
-        (status = 404, description = "Session not found"),
+        (status = 404, description = "Session or active participant not found"),
         (status = 500, description = "Database error"),
     )
 )]
@@ -225,7 +225,26 @@ pub async fn kick_session_participant(
     State(state): State<AppState>,
     Path((session_code, user_id)): Path<(String, i32)>,
 ) -> impl IntoResponse {
-    StatusCode::NOT_IMPLEMENTED.into_response()
+    let store = &state.store;
+
+    let session = match store.sessions().find_by_join_code(session_code).await {
+        Ok(Some(session)) => session,
+        Ok(None) => return (StatusCode::NOT_FOUND).into_response(),
+        Err(_) => return (StatusCode::INTERNAL_SERVER_ERROR).into_response(),
+    };
+
+    if user.0.id != session.created_by_user_id {
+        return StatusCode::FORBIDDEN.into_response();
+    };
+    match store
+        .user_sessions()
+        .kick_participant(session.id, user_id)
+        .await
+    {
+        Ok(0) => StatusCode::NOT_FOUND.into_response(),
+        Ok(_) => (StatusCode::NO_CONTENT).into_response(),
+        Err(_) => (StatusCode::INTERNAL_SERVER_ERROR).into_response(),
+    }
 }
 
 fn normalize_proxy_for(proxy_for: Option<&str>) -> Option<String> {
