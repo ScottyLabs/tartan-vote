@@ -129,6 +129,17 @@ export async function joinSession(sessionCode: string): Promise<void> {
   }
 }
 
+export async function kickSessionParticipant(sessionCode: string, userId: number): Promise<void> {
+  const response = await fetch(apiUrl(`/session/${encodeURIComponent(sessionCode)}/participants/${encodeURIComponent(userId)}/kick`), {
+    method: "POST",
+    credentials: "include",
+  });
+  
+  if (!response.ok) {
+    throw new ApiRequestError(response.status, await parseError(response));
+  }
+}
+
 export async function setSessionProxy(
   sessionCode: string,
   request: SetSessionProxyRequest,
