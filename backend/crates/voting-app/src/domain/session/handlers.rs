@@ -204,6 +204,30 @@ pub async fn join_session(
     }
 }
 
+#[utoipa::path(
+    post,
+    path = "/session/{session_code}/participants/{user_id}/kick",
+    tag = "sessions",
+    params(
+        ("session_code" = String, Path, description = "Session join code"),
+        ("user_id" = i32, Path, description = "Participant user ID"),
+    ),
+    responses(
+        (status = 204, description = "Participant kicked"),
+        (status = 403, description = "Caller is not the session host"),
+        (status = 404, description = "Session not found"),
+        (status = 500, description = "Database error"),
+    )
+)]
+
+pub async fn kick_session_participant(
+    user: SyncedUser,
+    State(state): State<AppState>,
+    Path((session_code, user_id)): Path<(String, i32)>,
+) -> impl IntoResponse {
+    StatusCode::NOT_IMPLEMENTED.into_response()
+}
+
 fn normalize_proxy_for(proxy_for: Option<&str>) -> Option<String> {
     proxy_for
         .map(|value| value.trim().to_string())
