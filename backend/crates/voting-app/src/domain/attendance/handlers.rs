@@ -7,7 +7,7 @@ use axum::{
 };
 use entity::enums::JoinLeft;
 use serde::Serialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use utoipa::ToSchema;
 use voting_app_store::Store;
 
@@ -103,13 +103,13 @@ pub async fn attendance(
                 format!("Failed to fetch user sessions: {err}"),
             )
         })?;
-
+    let mut active_user_ids: HashSet<i32> = HashSet::new();
     let mut proxy_map: HashMap<i32, Vec<String>> = HashMap::new();
     for row in user_session_rows {
         if row.join_left != JoinLeft::Joined {
             continue;
-        }
-
+        };
+        active_user_ids.insert(row.user_id);
         let Some(proxy_for) = row.proxy else {
             continue;
         };
@@ -119,6 +119,7 @@ pub async fn attendance(
 
     let attendees: Vec<AttendeeRecord> = users
         .into_iter()
+        .filter(|user| active_user_ids.contains(&user.id))
         .map(|user| {
             let proxy_for = proxy_map.remove(&user.id).unwrap_or_default();
             AttendeeRecord {
