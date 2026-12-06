@@ -12,6 +12,7 @@
     createMotion,
     exportMotionResults,
   } from "$lib/api/motion";
+  import { kickSessionParticipant } from "$lib/api/session";
   import AppFooter from "$lib/components/AppFooter.svelte";
   import EndSessionDialog from "$lib/components/EndSessionDialog.svelte";
   import HostConfigurationDialog from "$lib/components/HostConfigurationDialog.svelte";
@@ -243,9 +244,8 @@
     unsupportedParticipantAction("Revoking proxy votes");
   }
 
-  function kickParticipant(id: number) {
-    unsupportedParticipantAction("Kicking participants");
-    if (activeParticipantId === id) closeDialog();
+  async function kickParticipant(id: number) {
+    await kickSessionParticipant(sessionCode, id);
   }
 
   function proxySummary(participant: HostParticipant) {
